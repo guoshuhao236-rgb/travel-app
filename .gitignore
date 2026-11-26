@@ -1,0 +1,27 @@
+# ============ 通用 ============
+.DS_Store
+Thumbs.db
+*.log
+
+# ============ 编辑器/IDE ============
+.idea/
+.vscode/
+*.iml
+.workbuddy/
+
+# ============ 前端 ============
+web/node_modules/
+web/dist/
+web/.env.local
+web/android/
+web/capacitor.config.json
+web/desktop-login.png
+web/mobile-login.png
+
+# ============ 后端 ============
+backend/target/
+backend/data/
+backend/.idea/
+
+# ============ 测试文件 ============
+test-photo.png
