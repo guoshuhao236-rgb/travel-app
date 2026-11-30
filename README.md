@@ -146,11 +146,12 @@ Flyway 会自动创建/迁移 `user`、`visits`、`trips`、`trip_items`、`jour
 ```bash
 cd web
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-打开 `http://localhost:5173`。
+打开 `http://localhost:5173`。网页端请求走同源代理，登录和同步接口需要后端在 `http://localhost:8080` 运行。
+
+如需复制环境变量模板，Windows PowerShell 使用 `copy .env.example .env.local`，Git Bash / macOS / Linux 使用 `cp .env.example .env.local`；网页端开发本身不依赖该文件，Android 配置见 5.3 节。
 
 生产构建：
 
