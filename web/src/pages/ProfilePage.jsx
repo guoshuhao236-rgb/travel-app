@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getToken, clearToken } from '../auth/token'
 import { toggleTheme } from '../auth/theme'
@@ -6,6 +6,14 @@ import { request } from '../api/client'
 import BottomNav from '../components/BottomNav'
 import { DATA_STORE } from '../data/repository'
 import { exportLegacyBackup, runLegacyMigration } from '../data/migration'
+import {
+  compressImage,
+  getAvatar,
+  setAvatar,
+  clearAvatar,
+  getCompanionDays,
+  readFileAsDataUrl,
+} from '../auth/profile'
 
 function decodeEmail(token) {
   try {
@@ -27,6 +35,15 @@ export default function ProfilePage() {
   const [notice, setNotice] = useState('')
   const [backupInfo, setBackupInfo] = useState('')
   const [report, setReport] = useState(null)
+  const fileRef = useRef(null)
+  const [avatar, setAvatarState] = useState(() => getAvatar())
+  const [days] = useState(() => getCompanionDays())
+  const [showPwdModal, setShowPwdModal] = useState(false)
+  const [pwdError, setPwdError] = useState('')
+  const [savingPwd, setSavingPwd] = useState(false)
+  const [oldPwd, setOldPwd] = useState('')
+  const [newPwd, setNewPwd] = useState('')
+  const [confirmPwd, setConfirmPwd] = useState('')
 
   // token 里的 email 只是展示用；后端可用时以 /auth/me 为准
   useEffect(() => {
@@ -36,6 +53,78 @@ export default function ProfilePage() {
   function handleLogout() {
     clearToken()
     navigate('/login', { replace: true })
+  }
+
+  async function handleAvatar(e) {
+    const file = (e.target.files || [])[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setNotice('请选择图片文件')
+      return
+    }
+    try {
+      const raw = await readFileAsDataUrl(file)
+      const compressed = await compressImage(raw)
+      setAvatar(compressed)
+      setAvatarState(compressed)
+      setNotice('头像已更新')
+    } catch (err) {
+      setNotice(err?.message || '图片读取失败')
+    }
+  }
+
+  function handleResetAvatar() {
+    clearAvatar()
+    setAvatarState('')
+    setNotice('已恢复默认头像')
+  }
+
+  function openPwdModal() {
+    setOldPwd('')
+    setNewPwd('')
+    setConfirmPwd('')
+    setPwdError('')
+    setShowPwdModal(true)
+  }
+
+  function closePwdModal() {
+    if (savingPwd) return
+    setShowPwdModal(false)
+    setPwdError('')
+  }
+
+  async function handleChangePassword(e) {
+    e.preventDefault()
+    setPwdError('')
+    if (!oldPwd) {
+      setPwdError('请输入原密码')
+      return
+    }
+    if (!newPwd || newPwd.length < 8) {
+      setPwdError('新密码至少 8 位')
+      return
+    }
+    if (newPwd !== confirmPwd) {
+      setPwdError('两次输入的新密码不一致')
+      return
+    }
+    setSavingPwd(true)
+    try {
+      await request('/auth/change-password', {
+        method: 'POST',
+        body: { oldPassword: oldPwd, newPassword: newPwd },
+      })
+      setOldPwd('')
+      setNewPwd('')
+      setConfirmPwd('')
+      setShowPwdModal(false)
+      setNotice('密码已修改')
+    } catch (err) {
+      setPwdError(err?.message || '修改失败，请重试')
+    } finally {
+      setSavingPwd(false)
+    }
   }
 
   async function handleExportBackup() {
@@ -79,24 +168,48 @@ export default function ProfilePage() {
   const initial = (email || '?')[0].toUpperCase()
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <header className="mb-4">
         <p className="eyebrow">Me · 我的</p>
         <h1 className="page-title text-gradient mt-1.5">我的</h1>
       </header>
 
-      <div className="glass-card flex items-center gap-4 p-5">
-        <div
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[color:var(--on-accent)] shadow-[var(--shadow-glow)]"
-          style={{ backgroundImage: 'var(--grad-accent)' }}
+      <div className="glass-card flex flex-col items-center p-5">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line text-2xl font-bold text-[color:var(--on-accent)]"
+          style={avatar ? undefined : { backgroundImage: 'var(--grad-accent)' }}
+          aria-label="上传头像"
         >
-          {initial}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{email || '未登录'}</p>
-          <p className="mt-0.5 text-xs text-ink-faint">旅行家账户</p>
+          {avatar ? (
+            <img src={avatar} alt="头像" className="h-full w-full object-cover" />
+          ) : (
+            initial
+          )}
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
+        <p className="mt-3 text-sm font-medium text-ink">{email || '未登录'}</p>
+        <div className="btn-row mt-4 w-full">
+          <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-secondary btn-sm">上传照片</button>
+          {avatar && (
+            <button type="button" onClick={handleResetAvatar} className="btn btn-ghost btn-sm">恢复默认</button>
+          )}
         </div>
       </div>
+
+      <div className="glass-card mt-4 flex items-center justify-between p-5">
+        <span className="text-sm text-ink">陪伴天数</span>
+        <span className="text-xl font-medium text-accent">{days} 天</span>
+      </div>
+
+      <button
+        onClick={openPwdModal}
+        className="glass-card glass-card-hover mt-4 flex w-full items-center justify-between p-5 text-left"
+      >
+        <span className="text-sm text-ink">修改密码</span>
+        <span className="shrink-0 text-ink-faint">›</span>
+      </button>
 
       <div className="glass-card mt-4 space-y-3 p-5">
         <div className="flex items-center justify-between">
@@ -120,9 +233,6 @@ export default function ProfilePage() {
       <div className="glass-card mt-4 space-y-3 p-5">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-ink">本地数据</span>
-          <span className="text-xs text-ink-faint">
-            {DATA_STORE === 'sqlite' ? '安卓 SQLite' : '浏览器 IndexedDB'}
-          </span>
         </div>
         <p className="text-xs text-ink-faint">
           迁移只把旧数据复制到本机 SQLite，不会删除旧 IndexedDB；可重复执行，已存在的数据会跳过。
@@ -141,9 +251,7 @@ export default function ProfilePage() {
           >
             {migrating ? '迁移中…' : '迁移旧数据到本机 SQLite'}
           </button>
-        ) : (
-          <p className="text-xs text-ink-faint">旧数据迁移需在安卓 App 内执行，浏览器端继续使用 IndexedDB。</p>
-        )}
+        ) : null}
         {backupInfo && <p className="break-all text-xs text-[color:var(--success)]">{backupInfo}</p>}
         {notice && <p className="text-xs text-ink-dim">{notice}</p>}
         {report && (
@@ -182,6 +290,38 @@ export default function ProfilePage() {
       </div>
 
       <BottomNav />
+
+      {showPwdModal && (
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 p-4" onClick={closePwdModal}>
+          <div className="glass-card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-ink">修改密码</h2>
+              <button type="button" onClick={closePwdModal} className="btn btn-ghost btn-icon btn-icon-sm" aria-label="关闭">×</button>
+            </div>
+            {pwdError && <p className="notice notice-danger mb-3">{pwdError}</p>}
+            <form className="space-y-3" onSubmit={handleChangePassword}>
+              <div>
+                <label className="label" htmlFor="profile-old-pwd">原密码</label>
+                <input id="profile-old-pwd" className="input" type="password" autoComplete="current-password" value={oldPwd} onChange={(e) => setOldPwd(e.target.value)} placeholder="输入当前密码" />
+              </div>
+              <div>
+                <label className="label" htmlFor="profile-new-pwd">新密码</label>
+                <input id="profile-new-pwd" className="input" type="password" autoComplete="new-password" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="至少 8 位" />
+              </div>
+              <div>
+                <label className="label" htmlFor="profile-confirm-pwd">确认新密码</label>
+                <input id="profile-confirm-pwd" className="input" type="password" autoComplete="new-password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="再输入一次新密码" />
+              </div>
+              <div className="btn-row pt-1">
+                <button type="button" onClick={closePwdModal} className="btn btn-secondary btn-sm">取消</button>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={savingPwd}>
+                  {savingPwd ? '修改中…' : '确认修改'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
