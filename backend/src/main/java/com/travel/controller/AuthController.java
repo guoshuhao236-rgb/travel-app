@@ -1,6 +1,7 @@
 package com.travel.controller;
 
 import com.travel.dto.AuthResponse;
+import com.travel.dto.ChangePasswordRequest;
 import com.travel.dto.LoginRequest;
 import com.travel.dto.MeResponse;
 import com.travel.dto.RegisterRequest;
@@ -44,5 +45,14 @@ public class AuthController {
             throw new ApiException(HttpStatus.UNAUTHORIZED.value(), "未登录或登录已过期");
         }
         return new MeResponse(principal.userId(), principal.email());
+    }
+
+    @PostMapping("/change-password")
+    public void changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof AuthPrincipal principal)) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED.value(), "未登录或登录已过期");
+        }
+        authService.changePassword(principal.userId(), request);
     }
 }

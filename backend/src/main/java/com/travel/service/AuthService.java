@@ -2,6 +2,7 @@ package com.travel.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.travel.dto.AuthResponse;
+import com.travel.dto.ChangePasswordRequest;
 import com.travel.dto.LoginRequest;
 import com.travel.dto.RegisterRequest;
 import com.travel.entity.User;
@@ -63,5 +64,17 @@ public class AuthService {
 
     private User findByEmail(String email) {
         return userMapper.selectOne(new LambdaQueryWrapper<User>().eq(User::getEmail, email));
+    }
+
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED.value(), "账号不存在，请重新登录");
+        }
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST.value(), "原密码不正确");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        userMapper.updateById(user);
     }
 }
