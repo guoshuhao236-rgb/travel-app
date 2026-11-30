@@ -51,7 +51,7 @@ export default function LoginPage() {
         <div className="tech-grid absolute inset-0" />
       </div>
 
-      <div className="relative w-full max-w-sm">
+      <div className="relative w-full max-w-sm md:mx-auto">
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="mb-4 flex h-12 w-12 items-center justify-center">
             <svg
