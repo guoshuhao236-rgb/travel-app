@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
@@ -12,7 +12,6 @@ import { listTrips, getTrip, listTripItems } from '../data/repository'
 import { haversineKm, formatDistance } from '../data/stats'
 import TripRouteMap from '../components/TripRouteMap'
 import GlobeIntro from '../components/GlobeIntro'
-import BottomNav from '../components/BottomNav'
 
 // 腾讯公开瓦片免 Key、国内直连；Leaflet 用 <img> 渲染，不依赖 WebGL。坐标为 GCJ-02。
 // 首页总览只显示点位（聚合 + 类型图标），不画连线；连线仅在单趟行程路线图中出现。
@@ -52,24 +51,30 @@ function overviewStats(list) {
 }
 
 function typeIcon(v, highlight) {
+  const dark = document.documentElement.classList.contains('dark')
   if (highlight) {
+    const background = dark ? '#d4af37' : 'linear-gradient(135deg,#0ea5e9,#8b5cf6)'
+    const border = dark ? '#f4ecdb' : '#fff'
+    const color = dark ? '#1a1509' : '#fff'
     return L.divIcon({
       className: '',
       html:
-        `<div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border:2px solid #fff;` +
-        `box-shadow:0 2px 8px rgba(15,60,100,.3);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff">★</div>`,
+        `<div style="width:30px;height:30px;border-radius:50%;background:${background};border:2px solid ${border};` +
+        `box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:15px;color:${color}">★</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       popupAnchor: [0, -15],
     })
   }
   const emoji = TYPE_ICON[v.type] || '📍'
-  const ring = v.status === '想去' ? '#f59e0b' : '#10b981'
+  const ring = dark ? '#d4af37' : v.status === '想去' ? '#f59e0b' : '#10b981'
+  const background = dark ? '#16130d' : '#fff'
+  const emojiFilter = dark ? 'filter:grayscale(1) brightness(1.6);' : ''
   return L.divIcon({
     className: '',
     html:
-      `<div style="width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid ${ring};` +
-      `box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:16px">${emoji}</div>`,
+      `<div style="width:30px;height:30px;border-radius:50%;background:${background};border:2px solid ${ring};` +
+      `box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:16px;${emojiFilter}">${emoji}</div>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -15],
@@ -92,7 +97,7 @@ function TripMode({ tripId }) {
   }, [tripId])
 
   return (
-    <div className="relative h-dvh w-full bg-[var(--bg-base)]">
+    <div className="relative h-dvh w-full bg-[var(--bg-base)] md:h-full">
       {items ? (
         <TripRouteMap items={items} fullScreen />
       ) : (
@@ -126,6 +131,7 @@ export default function MapPage() {
 
 function OverviewMap() {
   const navigate = useNavigate()
+  const location = useLocation()
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const clusterRef = useRef(null)
@@ -141,9 +147,8 @@ function OverviewMap() {
   const [tripFilter, setTripFilter] = useState('')
   const [tagFilter, setTagFilter] = useState('')
   const [picking, setPicking] = useState(false)
-  const [notice, setNotice] = useState('')
   // 首屏地球只是遮罩：底下的 Leaflet 照常初始化，点击后立即撤掉，不做二次加载
-  const [showGlobe, setShowGlobe] = useState(true)
+  const [showGlobe, setShowGlobe] = useState(() => !location.state?.skipIntro)
 
   // 总览点位统一取自 data/footprints.js：足迹 + 行程"已到访"日程（"想去"不同步到地图）
   // 行程日程无坐标时不进地图统计，保持原有口径
@@ -189,11 +194,12 @@ function OverviewMap() {
     const map = mapRef.current
     if (!map) return
     if (meMarkerRef.current) meMarkerRef.current.remove()
+    const dark = document.documentElement.classList.contains('dark')
     meMarkerRef.current = L.circleMarker([lat, lng], {
       radius: 8,
-      color: '#ffffff',
+      color: dark ? '#f4ecdb' : '#ffffff',
       weight: 3,
-      fillColor: '#2563eb',
+      fillColor: dark ? '#d4af37' : '#2563eb',
       fillOpacity: 1,
     }).addTo(map)
     if (zoom) map.setView([lat, lng], zoom)
@@ -204,7 +210,6 @@ function OverviewMap() {
     const next = !pickRef.current
     pickRef.current = next
     setPicking(next)
-    setNotice(next ? '点击地图设置你的当前位置（桌面端浏览器定位不准，建议手动）' : '')
   }
 
   function fitView() {
@@ -268,7 +273,6 @@ function OverviewMap() {
       setMe(e.latlng.lng, e.latlng.lat)
       pickRef.current = false
       setPicking(false)
-      setNotice('已设置当前位置')
     })
 
     Promise.all([listFootprints(), listTrips()]).then(([fs, ts]) => {
@@ -315,7 +319,7 @@ function OverviewMap() {
   const selectCls = 'input px-2.5 py-1.5 text-xs'
 
   return (
-    <div className="relative h-dvh w-full bg-[var(--bg-base)]">
+    <div className="relative h-dvh w-full bg-[var(--bg-base)] md:h-full">
       <div ref={containerRef} className="absolute inset-0 z-0" />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-col gap-2 p-3">
@@ -381,14 +385,9 @@ function OverviewMap() {
           </div>
         )}
 
-        {notice && (
-          <div className="notice pointer-events-auto">
-            {notice}
-          </div>
-        )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-[4.75rem] left-3 right-3 z-[1000] flex flex-col gap-2 sm:right-auto sm:max-w-md">
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-[1000] flex flex-col gap-2 sm:right-auto sm:max-w-md">
         <div className="glass-panel pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-[0.6875rem] text-ink-dim">
           <span>城市 <strong className="font-semibold text-ink">{stats.cityCount}</strong></span>
           <span>点位 <strong className="font-semibold text-ink">{stats.pointCount}</strong></span>
@@ -403,9 +402,7 @@ function OverviewMap() {
         </div>
       </div>
 
-      <BottomNav />
-
-      {showGlobe && <GlobeIntro onEnter={() => setShowGlobe(false)} />}
+      {showGlobe && <GlobeIntro onEnter={() => navigate('/world-map')} />}
     </div>
   )
 }

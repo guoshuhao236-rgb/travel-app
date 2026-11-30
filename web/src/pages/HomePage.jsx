@@ -5,6 +5,7 @@ import { clearToken } from '../auth/token'
 import { listFootprints } from '../data/footprints'
 import QuickVisitModal from '../components/QuickVisitModal'
 import BottomNav from '../components/BottomNav'
+import DesktopOverview from '../components/DesktopOverview'
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -24,8 +25,13 @@ export default function HomePage() {
     listFootprints().then(setVisits).catch(() => setError('本地数据读取失败'))
   }
 
+  function handleLogout() {
+    clearToken()
+    navigate('/login', { replace: true })
+  }
+
   return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-lg px-4 pt-6 has-fab">
+    <div className="relative mx-auto min-h-dvh w-full max-w-lg px-4 pb-20 pt-6 has-fab md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden md:pb-0 md:max-w-3xl md:px-6 md:pt-5 lg:max-w-5xl lg:px-8">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-60 overflow-hidden">
         <div className="tech-grid absolute inset-0 opacity-70" />
       </div>
@@ -34,9 +40,6 @@ export default function HomePage() {
         <div>
           <p className="eyebrow">Traveler · Timeline</p>
           <h1 className="page-title text-gradient mt-1.5">足迹时间轴</h1>
-          <p className="mt-1.5 text-xs text-ink-faint">
-            {visits ? `共 ${visits.length} 条足迹` : '正在整理你的旅程'}
-          </p>
         </div>
         <button
           onClick={() => navigate('/profile')}
@@ -62,6 +65,8 @@ export default function HomePage() {
 
       {error && <p className="notice notice-danger relative mb-3">{error}</p>}
 
+      {visits && <DesktopOverview visits={visits} />}
+
       {!visits && !error && (
         <div className="relative space-y-3">
           {[0, 1, 2].map((i) => (
@@ -72,11 +77,11 @@ export default function HomePage() {
       )}
 
       {visits && visits.length === 0 && (
-        <div className="empty-state relative">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface-2">
+        <div className="empty-state relative md:hidden">
+          <div className="mb-3 flex justify-center">
             <svg
               viewBox="0 0 24 24"
-              className="h-5 w-5 text-accent"
+              className="h-7 w-7 text-accent"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.6"
@@ -93,7 +98,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <ol className="relative ml-1.5 space-y-3 pl-5">
+      <ol className="relative ml-1.5 space-y-3 pl-5 md:hidden">
         <span aria-hidden className="timeline-line absolute bottom-3 left-0 top-3 w-px" />
         {(visits || []).map((v) => (
           <li key={v.key} className="relative">
@@ -147,6 +152,7 @@ export default function HomePage() {
         onClick={() => setShowQuick(true)}
         className="fab"
         aria-label="快捷记录"
+        title="快捷记录"
       >
         <svg
           viewBox="0 0 24 24"
@@ -158,6 +164,27 @@ export default function HomePage() {
           aria-hidden
         >
           <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+
+      <button
+        onClick={handleLogout}
+        className="desktop-logout"
+        aria-label="退出登录"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-[18px] w-[18px]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+          <path d="M10 17l5-5-5-5" />
+          <path d="M15 12H3" />
         </svg>
       </button>
 

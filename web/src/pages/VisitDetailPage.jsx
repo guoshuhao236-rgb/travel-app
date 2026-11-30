@@ -11,7 +11,7 @@ export default function VisitDetailPage() {
 
   useEffect(() => {
     getVisit(id).then((v) => {
-      setVisit(v)
+      setVisit(v ?? null)
       if (v?.trip_id) getTrip(v.trip_id).then((t) => setTripName(t?.name || ''))
     })
   }, [id])
@@ -25,7 +25,7 @@ export default function VisitDetailPage() {
 
   if (visit === undefined) {
     return (
-      <div className="mx-auto min-h-dvh max-w-lg space-y-3 px-4 pt-6">
+      <div className="mx-auto min-h-dvh max-w-lg space-y-3 px-4 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
         <div className="skeleton h-8 w-44" />
         <div className="skeleton h-56 w-full" />
         <span className="sr-only">加载中…</span>
@@ -34,7 +34,7 @@ export default function VisitDetailPage() {
   }
   if (visit === null) {
     return (
-      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-6">
+      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
         <div className="empty-state">
           <p className="text-sm font-medium text-ink">该足迹不存在或已删除</p>
           <Link to="/visits" className="btn btn-secondary btn-sm mt-3">返回列表</Link>
@@ -44,7 +44,7 @@ export default function VisitDetailPage() {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pb-10 pt-6">
+    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pb-10 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <header className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow">Visit · 足迹</p>

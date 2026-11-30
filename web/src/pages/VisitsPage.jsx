@@ -13,7 +13,7 @@ export default function VisitsPage() {
   }, [])
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-10 pt-6">
+    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-10 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <header className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Visits · 足迹</p>
