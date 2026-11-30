@@ -75,50 +75,51 @@
 .dark {
   color-scheme: dark;
 
-  --bg-base: #000000;
-  --bg-deep: #000000;
+  /* 黑金主题：暖黑底 + 香槟金强调色，字体与排版不变 */
+  --bg-base: #090806;
+  --bg-deep: #050403;
   --bg-glow-a: transparent;
   --bg-glow-b: transparent;
   --grid-line: transparent;
 
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --surface-sunken: #1c1c1e;
-  --nav-bg: rgba(28, 28, 30, 0.94);
+  --surface: #16130d;
+  --surface-2: #221d13;
+  --surface-sunken: #0f0d09;
+  --nav-bg: rgba(15, 13, 9, 0.94);
 
-  --border: rgba(84, 84, 88, 0.5);
-  --border-strong: rgba(84, 84, 88, 0.72);
+  --border: rgba(201, 163, 92, 0.2);
+  --border-strong: rgba(201, 163, 92, 0.38);
 
-  --text: #f2f2f7;
-  --text-dim: #aeaeb2;
-  --text-faint: #8e8e93;
+  --text: #f4ecdb;
+  --text-dim: #ac9f86;
+  --text-faint: #7d745f;
 
-  --accent: #0a84ff;
-  --accent-bright: #0a84ff;
-  --accent-2: #0a84ff;
-  --accent-3: #0a84ff;
-  --accent-soft: rgba(10, 132, 255, 0.16);
-  --accent-border: rgba(10, 132, 255, 0.42);
-  --on-accent: #ffffff;
-  --ring: rgba(10, 132, 255, 0.32);
+  --accent: #d4af37;
+  --accent-bright: #f0d27a;
+  --accent-2: #b8860b;
+  --accent-3: #e6c45c;
+  --accent-soft: rgba(212, 175, 55, 0.15);
+  --accent-border: rgba(212, 175, 55, 0.4);
+  --on-accent: #1a1509;
+  --ring: rgba(212, 175, 55, 0.32);
 
-  /* 深色模式实心按钮：纸白底墨字 */
-  --btn-solid: #f2f2f7;
-  --on-btn-solid: #101418;
-  --seg-active: #3a3a3c;
+  /* 深色模式实心按钮：金底深字 */
+  --btn-solid: #d4af37;
+  --on-btn-solid: #1a1509;
+  --seg-active: #2c2517;
 
-  --danger: #ff453a;
-  --danger-soft: rgba(255, 69, 58, 0.14);
-  --danger-border: rgba(255, 69, 58, 0.32);
-  --success: #30d158;
-  --success-soft: rgba(48, 209, 88, 0.14);
-  --success-border: rgba(48, 209, 88, 0.32);
-  --warn: #ff9f0a;
-  --warn-soft: rgba(255, 159, 10, 0.14);
-  --warn-border: rgba(255, 159, 10, 0.32);
+  --danger: #ff6b5e;
+  --danger-soft: rgba(255, 107, 94, 0.14);
+  --danger-border: rgba(255, 107, 94, 0.32);
+  --success: #9cb96f;
+  --success-soft: rgba(156, 185, 111, 0.14);
+  --success-border: rgba(156, 185, 111, 0.32);
+  --warn: #e3a94c;
+  --warn-soft: rgba(227, 169, 76, 0.14);
+  --warn-border: rgba(227, 169, 76, 0.32);
 
   --shadow-card: none;
-  --shadow-float: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 1px 3px rgba(0, 0, 0, 0.6);
   --shadow-glow: none;
 }
 
@@ -237,7 +238,7 @@
 
   .page-title {
     font-size: 1.625rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.25;
     color: var(--text);
@@ -550,6 +551,12 @@
   .has-fab {
     padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
+  /* 桌面端无底部标签栏，去掉为它预留的空间 */
+  @media (min-width: 768px) {
+    .has-fab {
+      padding-bottom: 0;
+    }
+  }
 
   .fab {
     position: absolute;
@@ -716,6 +723,13 @@
   background: var(--bg-base);
 }
 
+/* 手机端把缩放控件下移，避开顶部工具栏的「手动定位」按钮 */
+@media (max-width: 767px) {
+  .leaflet-top.leaflet-right {
+    top: 72px !important;
+  }
+}
+
 .leaflet-bar {
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
@@ -829,6 +843,15 @@
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
+/* 细滚动条：用于行程列表等局部滚动区域 */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar { width: 6px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
 /* 标题渐变内联样式：视觉上等于纯色，这里再去掉裁切 */
 .text-gradient {
   background-image: none !important;
@@ -907,9 +930,9 @@ span[class*="rounded-full"][class*="border"][class*="font-semibold"] {
   font-weight: 500 !important;
 }
 
-/* 深浅主题开关：系统绿，不用强调蓝 */
+/* 深浅主题开关：跟随强调色，深色模式为金色 */
 button[aria-label="切换深浅主题"][class*="bg-[var(--accent)]"] {
-  background-color: var(--success) !important;
+  background-color: var(--accent) !important;
 }
 
 /* 启动引导页的径向背景与画布：去掉霓虹感，保留内容本身 */
@@ -919,6 +942,11 @@ button[aria-label="切换深浅主题"][class*="bg-[var(--accent)]"] {
 
 [class*="z-[2000]"] canvas {
   filter: grayscale(0.35) saturate(0.4) brightness(0.92);
+}
+
+/* 深色模式保留金色点阵，不再降饱和洗白 */
+.dark [class*="z-[2000]"] canvas {
+  filter: none;
 }
 
 /* ==========================================================================
@@ -936,5 +964,49 @@ button[aria-label="切换深浅主题"][class*="bg-[var(--accent)]"] {
 
   .glass-card-hover:hover {
     transform: none;
+  }
+}
+
+/* 网页端右上角改为纯图标退出登录；手机端仍保留快捷记录「+」 */
+.desktop-logout {
+  display: none;
+  position: absolute;
+  top: 1.6rem;
+  right: 1rem;
+  z-index: 30;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  transition: opacity var(--dur-fast) linear;
+}
+
+.desktop-logout svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.desktop-logout:active {
+  opacity: 0.6;
+}
+
+.desktop-logout:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .fab {
+    display: none !important;
+  }
+
+  .desktop-logout {
+    display: inline-flex !important;
   }
 }

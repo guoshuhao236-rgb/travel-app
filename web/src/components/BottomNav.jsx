@@ -1,15 +1,34 @@
 import { NavLink } from 'react-router-dom'
 
 const TABS = [
-  { to: '/map', label: '地图', icon: 'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z M9 4v13.5 M15 6.5V20' },
-  { to: '/records', label: '记录', icon: 'm12 3 9 5-9 5-9-5 9-5Z M3 13l9 5 9-5' },
+  {
+    to: '/map',
+    label: '地图',
+    icon: (
+      <>
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+        <path d="M3.5 9.5h17 M9 9.5v10" />
+        <circle cx="15" cy="14.5" r="1.5" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  {
+    to: '/records',
+    label: '记录',
+    icon: (
+      <>
+        <path d="M4 6.5h16 M4 12h16 M4 17.5h9" />
+        <circle cx="17.5" cy="17.5" r="2" />
+      </>
+    ),
+  },
   { to: '/trips', label: '行程', icon: 'M21 3 10.5 13.5 M21 3l-6.5 18-4-8-8-4L21 3Z' },
   { to: '/profile', label: '我的', icon: 'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M5 20a7 7 0 0 1 14 0' },
 ]
 
 export default function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] md:hidden">
       <div className="mx-auto flex max-w-lg items-center gap-1 rounded-2xl border border-line bg-[var(--nav-bg)] p-1 shadow-[var(--shadow-float)] backdrop-blur-xl">
         {TABS.map((t) => (
           <NavLink
@@ -39,7 +58,7 @@ export default function BottomNav() {
                   strokeLinejoin="round"
                   aria-hidden
                 >
-                  <path d={t.icon} />
+                  {typeof t.icon === 'string' ? <path d={t.icon} /> : t.icon}
                 </svg>
                 <span className="relative">{t.label}</span>
               </>

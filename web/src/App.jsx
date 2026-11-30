@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import AppShell from './components/AppShell'
 import { getToken } from './auth/token'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -8,6 +9,7 @@ import RecordsPage from './pages/RecordsPage'
 import VisitsPage from './pages/VisitsPage'
 import JournalPage from './pages/JournalPage'
 import MapPage from './pages/MapPage'
+import FootprintWorldPage from './pages/FootprintWorldPage'
 import AddVisitPage from './pages/AddVisitPage'
 import VisitDetailPage from './pages/VisitDetailPage'
 import TripsPage from './pages/TripsPage'
@@ -16,6 +18,7 @@ import TripAlbumPage from './pages/TripAlbumPage'
 import JournalEditorPage from './pages/JournalEditorPage'
 import TravelogueEditorPage from './pages/TravelogueEditorPage'
 import ProfilePage from './pages/ProfilePage'
+import ProfileEditPage from './pages/ProfileEditPage'
 
 function RequireAuth({ children }) {
   if (!getToken()) {
@@ -41,21 +44,25 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/" element={<Guarded><HomePage /></Guarded>} />
-      <Route path="/records" element={<Guarded><RecordsPage /></Guarded>} />
-      <Route path="/map" element={<Guarded><MapPage /></Guarded>} />
-      <Route path="/visits" element={<Guarded><VisitsPage /></Guarded>} />
-      <Route path="/visits/new" element={<Guarded><AddVisitPage /></Guarded>} />
-      <Route path="/visits/:id" element={<Guarded><VisitDetailPage /></Guarded>} />
-      <Route path="/trips" element={<Guarded><TripsPage /></Guarded>} />
-      <Route path="/trips/:id/album" element={<Guarded><TripAlbumPage /></Guarded>} />
-      <Route path="/trips/:id" element={<Guarded><TripDetailPage /></Guarded>} />
-      <Route path="/journal" element={<Guarded><JournalPage /></Guarded>} />
-      <Route path="/journal/new" element={<Guarded><JournalEditorPage /></Guarded>} />
-      <Route path="/journal/travel/new" element={<Guarded><TravelogueEditorPage /></Guarded>} />
-      <Route path="/journal/travel/:id" element={<Guarded><TravelogueEditorPage /></Guarded>} />
-      <Route path="/journal/:id" element={<Guarded><JournalEditorPage /></Guarded>} />
-      <Route path="/profile" element={<Guarded><ProfilePage /></Guarded>} />
+      <Route element={<Guarded><AppShell /></Guarded>}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/records" element={<RecordsPage />} />
+        <Route path="/map" element={<MapPage />} />
+        <Route path="/world-map" element={<FootprintWorldPage />} />
+        <Route path="/visits" element={<VisitsPage />} />
+        <Route path="/visits/new" element={<AddVisitPage />} />
+        <Route path="/visits/:id" element={<VisitDetailPage />} />
+        <Route path="/trips" element={<TripsPage />} />
+        <Route path="/trips/:id/album" element={<TripAlbumPage />} />
+        <Route path="/trips/:id" element={<TripDetailPage />} />
+        <Route path="/journal" element={<JournalPage />} />
+        <Route path="/journal/new" element={<JournalEditorPage />} />
+        <Route path="/journal/travel/new" element={<TravelogueEditorPage />} />
+        <Route path="/journal/travel/:id" element={<TravelogueEditorPage />} />
+        <Route path="/journal/:id" element={<JournalEditorPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/edit" element={<ProfileEditPage />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

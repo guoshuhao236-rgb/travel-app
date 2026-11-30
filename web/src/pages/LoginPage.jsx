@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import AuthAside from '../components/AuthAside'
 import { request } from '../api/client'
 import { setToken } from '../auth/token'
 import TextField from '../components/TextField'
@@ -33,7 +34,7 @@ export default function LoginPage() {
         body: { email, password },
       })
       setToken(data.token, remember)
-      navigate('/', { replace: true })
+      navigate('/map', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -42,8 +43,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 md:grid md:grid-cols-2 md:gap-0 md:px-0 md:py-0">
+      <AuthAside />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden md:hidden">
         <div className="aurora aurora-a" />
         <div className="aurora aurora-b" />
         <div className="tech-grid absolute inset-0" />
@@ -51,15 +53,10 @@ export default function LoginPage() {
 
       <div className="relative w-full max-w-sm">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface-2 shadow-[var(--shadow-glow)]">
-            <span
-              aria-hidden
-              className="absolute inset-0 rounded-2xl opacity-20"
-              style={{ backgroundImage: 'var(--grad-accent)' }}
-            />
+          <div className="mb-4 flex h-12 w-12 items-center justify-center">
             <svg
               viewBox="0 0 24 24"
-              className="relative h-7 w-7 text-accent"
+              className="h-9 w-9 text-accent"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -72,7 +69,7 @@ export default function LoginPage() {
             </svg>
           </div>
           <p className="eyebrow">Traveler · 旅行家</p>
-          <h1 className="text-gradient mt-2 text-2xl font-semibold tracking-tight">登录旅行家</h1>
+          <h1 className="text-gradient mt-2 text-2xl font-medium tracking-tight">登录旅行家</h1>
           <p className="mt-1.5 text-xs text-ink-faint">继续记录你的足迹</p>
         </div>
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import BottomNav from './BottomNav'
 
 // 纯 Canvas 点阵地球：无图片/模型/第三方依赖，离线可用。
 // 大陆用粗略经纬度多边形生成点阵，自转只在展示期间运行，进入地图后立即停止。
@@ -69,14 +70,14 @@ function getLandPoints() {
 
 const DARK_PALETTE = {
   dots: [
-    'rgba(125,232,255,0.18)', 'rgba(125,232,255,0.34)', 'rgba(125,232,255,0.5)',
-    'rgba(125,232,255,0.66)', 'rgba(125,232,255,0.8)', 'rgba(125,232,255,0.95)',
+    'rgba(232,193,84,0.2)', 'rgba(232,193,84,0.38)', 'rgba(232,193,84,0.56)',
+    'rgba(232,193,84,0.74)', 'rgba(232,193,84,0.88)', 'rgba(232,193,84,1)',
   ],
-  ocean: ['#0b2f52', '#061a2e', '#030b16'],
-  rim: 'rgba(165,180,252,0.55)',
-  atmosphere: 'rgba(56,189,248,0.24)',
-  highlight: 'rgba(255,255,255,0.22)',
-  shade: 'rgba(2,8,20,0.55)',
+  ocean: ['#2a2110', '#171207', '#0b0804'],
+  rim: 'rgba(212,175,55,0.55)',
+  atmosphere: 'rgba(212,175,55,0.24)',
+  highlight: 'rgba(244,236,219,0.22)',
+  shade: 'rgba(6,5,2,0.55)',
   stars: true,
   sphere: 'dark',
 }
@@ -270,7 +271,7 @@ export default function GlobeIntro({ onEnter }) {
   }
 
   const shell = dark
-    ? 'bg-[radial-gradient(ellipse_at_50%_30%,#0b1d33_0%,#050b16_55%,#02050c_100%)]'
+    ? 'bg-[radial-gradient(ellipse_at_50%_30%,#2a2110_0%,#120e07_55%,#070503_100%)]'
     : 'bg-[radial-gradient(ellipse_at_50%_30%,#ffffff_0%,#e4f2fd_55%,#cfe0f0_100%)]'
 
   return (
@@ -285,9 +286,7 @@ export default function GlobeIntro({ onEnter }) {
           enter()
         }
       }}
-      className={`fixed inset-0 z-[2000] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden outline-none transition-all duration-500 ${shell} ${
-        leaving ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-[2000] cursor-pointer select-none overflow-hidden outline-none ${shell}`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="aurora aurora-a" />
@@ -295,11 +294,25 @@ export default function GlobeIntro({ onEnter }) {
         <div className="tech-grid absolute inset-0 opacity-70" />
       </div>
 
-      <p className="eyebrow relative">Traveler</p>
-      <h1 className="text-gradient relative mb-1 mt-2 text-xl font-semibold tracking-[0.26em]">旅行家</h1>
-      <canvas ref={canvasRef} className="relative h-auto w-[82vw] max-w-[380px]" style={{ aspectRatio: '1 / 1' }} />
-      <p className="relative mt-3 text-sm font-semibold text-ink">轻点进入地图</p>
-      <p className="relative mt-1 text-xs text-ink-faint">你的足迹正在地球上</p>
+      <div
+        className={`relative flex h-full flex-col items-center justify-center pb-20 transition-opacity duration-500 ${
+          leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <p className="eyebrow relative">Traveler</p>
+        <h1 className="text-gradient relative mb-1 mt-2 text-xl font-semibold tracking-[0.26em]">旅行家</h1>
+        <canvas ref={canvasRef} className="relative h-auto w-[92vw] max-w-[480px]" style={{ aspectRatio: '1 / 1' }} />
+        <p className="relative mt-3 text-sm font-semibold text-ink">轻点进入地图</p>
+        <p className="relative mt-1 text-xs text-ink-faint">你的足迹正在地球上</p>
+
+        <div
+          className="absolute inset-x-0 bottom-0 z-10"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <BottomNav />
+        </div>
+      </div>
     </div>
   )
 }
