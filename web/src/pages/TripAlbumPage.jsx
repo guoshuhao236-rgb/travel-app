@@ -68,7 +68,7 @@ export default function TripAlbumPage() {
   }
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <div className="mb-1 flex items-center justify-between gap-3">
         <Link to="/records" className="btn btn-ghost btn-sm shrink-0">← 返回</Link>
         <h1 className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-ink">

@@ -167,6 +167,8 @@ export default function JournalEditorPage() {
       canvas_ratio: ratio,
       elements_json: JSON.stringify(elements),
     })
+    setSelectedId(null)
+    setEditingTextId(null)
     setMessage('草稿已保存')
     if (isNew && savedId) navigate(`/journal/${savedId}`, { replace: true })
     setTimeout(() => setMessage(''), 1500)
@@ -202,7 +204,7 @@ export default function JournalEditorPage() {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-6 pt-6">
+    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-6 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
       <div className="flex items-center justify-between gap-3">
         <button onClick={() => navigate('/journal')} className="btn btn-ghost btn-sm shrink-0">
           ← 手账列表
@@ -276,71 +278,73 @@ export default function JournalEditorPage() {
             }}
           >
             {el.type === 'image' && (
-              <img
-                src={el.src || assetUrls[el.id] || ''}
-                alt=""
-                draggable={false}
-                className="block w-full"
-              />
-            )}
-            {el.type === 'text' &&
-              (editingTextId === el.id ? (
-                <textarea
-                  autoFocus
-                  defaultValue={el.text}
-                  onBlur={(e) => {
-                    updateElement(el.id, { text: e.target.value })
-                    setEditingTextId(null)
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full resize-none bg-transparent outline-none"
-                  style={{ fontSize: el.fontSize, color: el.color }}
-                  rows={2}
+              <>
+                <img
+                  src={el.src || assetUrls[el.id] || ''}
+                  alt=""
+                  draggable={false}
+                  className="block w-full"
                 />
-              ) : (
-                <div
-                  className="whitespace-pre-wrap"
-                  style={{ fontSize: el.fontSize, color: el.color }}
-                >
-                  {el.text}
-                </div>
-              ))}
+                {selectedId === el.id && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      deleteSelected()
+                    }}
+                    className="absolute -right-1.5 -top-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--danger)] text-[11px] font-semibold leading-none text-white shadow-[var(--shadow-float)]"
+                    aria-label="删除照片"
+                    title="删除照片"
+                  >
+                    ×
+                  </button>
+                )}
+              </>
+            )}
+            {el.type === 'text' && (
+              <>
+                {editingTextId === el.id ? (
+                  <textarea
+                    autoFocus
+                    defaultValue={el.text}
+                    onBlur={(e) => {
+                      updateElement(el.id, { text: e.target.value })
+                      setEditingTextId(null)
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full resize-none bg-transparent outline-none"
+                    style={{ fontSize: el.fontSize, color: el.color }}
+                    rows={2}
+                  />
+                ) : (
+                  <div
+                    className="whitespace-pre-wrap"
+                    style={{ fontSize: el.fontSize, color: el.color }}
+                  >
+                    {el.text}
+                  </div>
+                )}
+                {selectedId === el.id && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      deleteSelected()
+                    }}
+                    className="absolute -right-1.5 -top-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--danger)] text-[11px] font-semibold leading-none text-white shadow-[var(--shadow-float)]"
+                    aria-label="删除文字"
+                    title="删除文字"
+                  >
+                    ×
+                  </button>
+                )}
+              </>
+            )}
           </div>
         ))}
       </div>
-
-      {selected && (
-        <div className="glass-card flex items-center gap-3 p-2 text-sm">
-          {selected.type === 'text' && (
-            <>
-              <label className="flex items-center gap-1 text-xs text-ink-dim">
-                字号
-                <input
-                  type="number"
-                  min={10}
-                  max={72}
-                  value={selected.fontSize}
-                  onChange={(e) => updateElement(selected.id, { fontSize: Number(e.target.value) })}
-                  className="input w-14 px-1 py-0.5 text-xs"
-                />
-              </label>
-              <label className="flex items-center gap-1 text-xs text-ink-dim">
-                颜色
-                <input
-                  type="color"
-                  value={selected.color}
-                  onChange={(e) => updateElement(selected.id, { color: e.target.value })}
-                  className="h-6 w-8 cursor-pointer rounded border border-line bg-transparent"
-                />
-              </label>
-            </>
-          )}
-          <span className="text-xs text-ink-faint">拖拽移动 · 滚轮/双指缩放</span>
-          <button onClick={deleteSelected} className="btn btn-ghost btn-sm ml-auto px-2 text-[color:var(--danger)]">
-            删除元素
-          </button>
-        </div>
-      )}
 
       <div className="btn-row">
         <button

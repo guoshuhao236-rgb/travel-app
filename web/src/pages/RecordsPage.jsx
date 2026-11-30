@@ -1,24 +1,39 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { request } from '../api/client'
-import { listTrips, listAllTripItems, listVisits, listJournals, deleteJournal } from '../data/repository'
+import { clearToken } from '../auth/token'
+import { listTrips, listAllTripItems, listVisits, listJournals, deleteJournal, updateTrip, deleteTrip } from '../data/repository'
 import BottomNav from '../components/BottomNav'
+import SwipeableCard from '../components/SwipeableCard'
+import useMouseDragScroll from '../useMouseDragScroll'
+
+const JOURNAL_PIN_KEY = 'pinnedJournals'
+
+function loadPinnedJournalIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(JOURNAL_PIN_KEY) || '[]')
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : [])
+  } catch {
+    return new Set()
+  }
+}
 
 // 记录页 = 足迹 + 手账
 // 足迹按行程聚合（仅「已到访」行程进相册卡片），无 trip_id 的补录足迹单独列出
 export default function RecordsPage() {
   const navigate = useNavigate()
+  const scrollRef = useMouseDragScroll()
   const [searchParams] = useSearchParams()
   const [tab, setTab] = useState(searchParams.get('tab') === 'journal' ? '手账' : '足迹')
   const [tripGroups, setTripGroups] = useState(null)
   const [manualVisits, setManualVisits] = useState(null)
   const [journals, setJournals] = useState(null)
+  const [pinnedJournalIds, setPinnedJournalIds] = useState(loadPinnedJournalIds)
   const [error, setError] = useState('')
 
   useEffect(() => {
     request('/auth/me').catch((err) => {
       if (err.status === 401) navigate('/login', { replace: true })
-      else setError('无法连接服务器，足迹仍可查看')
     })
     reload()
   }, [navigate])
@@ -44,6 +59,7 @@ export default function RecordsPage() {
                 start: days[0] || '',
                 end: days[days.length - 1] || '',
                 itemCount: items.length,
+                pinned: !!t.pinned,
               }
             }),
         )
@@ -53,25 +69,113 @@ export default function RecordsPage() {
       .catch(() => setError('本地数据读取失败'))
   }
 
-  async function handleDeleteJournal(e, id, title) {
-    e.stopPropagation()
-    if (!window.confirm(`删除手账「${title}」？`)) return
-    await deleteJournal(id)
+  function handleLogout() {
+    clearToken()
+    navigate('/login', { replace: true })
+  }
+
+  function persistPinnedJournals(next) {
+    localStorage.setItem(JOURNAL_PIN_KEY, JSON.stringify([...next]))
+    setPinnedJournalIds(next)
+  }
+
+  function handleTogglePinJournal(j) {
+    const next = new Set(pinnedJournalIds)
+    const key = String(j.id)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    persistPinnedJournals(next)
+  }
+
+  async function handleDeleteJournal(j) {
+    if (!window.confirm(`删除手账「${j.title || '未命名'}」？`)) return
+    await deleteJournal(j.id)
+    const next = new Set(pinnedJournalIds)
+    next.delete(String(j.id))
+    persistPinnedJournals(next)
     reload()
+  }
+
+  async function handleTogglePin(t) {
+    try {
+      await updateTrip({ ...t, status: '已到访', pinned: !t.pinned })
+      setError('')
+      reload()
+    } catch (err) {
+      setError(err?.message || '更新置顶失败，请重试')
+    }
+  }
+
+  async function handleDeleteTrip(t) {
+    if (!window.confirm(`删除行程「${t.name}」？`)) return
+    try {
+      await deleteTrip(t.id)
+      reload()
+    } catch (err) {
+      setError(err?.message || '删除失败，请重试')
+    }
   }
 
   const footprintCount = (tripGroups?.length ?? 0) + (manualVisits?.length ?? 0)
   const timelineReady = tripGroups !== null && manualVisits !== null
   const timelineEmpty = timelineReady && footprintCount === 0
+  const sortedJournals = [...(journals || [])].sort(
+    (a, b) => Number(pinnedJournalIds.has(String(b.id))) - Number(pinnedJournalIds.has(String(a.id))),
+  )
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6">
-      <header className="mb-4">
-        <p className="eyebrow">Records · 记录</p>
-        <h1 className="page-title text-gradient mt-1.5">记录</h1>
+    <div ref={scrollRef} className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+      <header className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p className="eyebrow">Records · 记录</p>
+          <h1 className="page-title text-gradient mt-1.5">记录</h1>
+        </div>
+        <div className="mt-1 flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => navigate('/profile')}
+            className="btn btn-secondary btn-icon"
+            aria-label="我的"
+            title="我的"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </button>
+          <button
+            onClick={handleLogout}
+            className="btn btn-secondary btn-icon hidden md:inline-flex"
+            aria-label="退出登录"
+            title="退出登录"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+              <path d="M10 17l5-5-5-5" />
+              <path d="M15 12H3" />
+            </svg>
+          </button>
+        </div>
       </header>
 
-      <div className="glass-panel mb-3 flex gap-1 p-1">
+      <div className="glass-panel sticky top-0 z-20 mb-3 flex gap-1 p-1">
         {['足迹', '手账'].map((t) => (
           <button
             key={t}
@@ -86,10 +190,6 @@ export default function RecordsPage() {
           </button>
         ))}
       </div>
-
-      <p className="mb-3 text-xs text-ink-faint">
-        足迹按行程聚合，点卡片进入行程相册；手动补录的足迹单独列出
-      </p>
 
       {error && <p className="notice notice-danger mb-3">{error}</p>}
 
@@ -121,23 +221,30 @@ export default function RecordsPage() {
               <ul className="space-y-2.5">
                 {tripGroups.map((g) => (
                   <li key={g.id}>
-                    <button
-                      onClick={() => navigate(`/trips/${g.id}/album`)}
-                      className="glass-card glass-card-hover w-full p-3.5 text-left"
+                    <SwipeableCard
+                      pinned={g.pinned}
+                      onPin={() => handleTogglePin(g)}
+                      onDelete={() => handleDeleteTrip(g)}
+                      className="p-3.5"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold text-ink">{g.name}</span>
-                        <span className="chip shrink-0">相册</span>
-                      </div>
-                      <p className="mt-1 text-xs text-ink-faint">
-                        {g.city && `${g.city} · `}
-                        {g.start
-                          ? `${g.start}${g.end && g.end !== g.start ? ` ~ ${g.end}` : ''}`
-                          : '暂无日程'}
-                        {' · '}
-                        {g.itemCount} 个点位
-                      </p>
-                    </button>
+                      <button onClick={() => navigate(`/trips/${g.id}/album`)} className="block w-full text-left">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-semibold text-ink">
+                            {g.pinned && <span className="mr-1.5 text-[color:var(--accent)]">置顶</span>}
+                            {g.name}
+                          </span>
+                          <span className="chip shrink-0">相册</span>
+                        </div>
+                        <p className="mt-1 text-xs text-ink-faint">
+                          {g.city && `${g.city} · `}
+                          {g.start
+                            ? `${g.start}${g.end && g.end !== g.start ? ` ~ ${g.end}` : ''}`
+                            : '暂无日程'}
+                          {' · '}
+                          {g.itemCount} 个点位
+                        </p>
+                      </button>
+                    </SwipeableCard>
                   </li>
                 ))}
               </ul>
@@ -211,47 +318,44 @@ export default function RecordsPage() {
           )}
 
           <ul className="space-y-2.5">
-            {(journals || []).map((j) => {
+            {sortedJournals.map((j) => {
               const isTravel = j.kind === 'travel'
+              const pinned = pinnedJournalIds.has(String(j.id))
               return (
-                <li
-                  key={j.id}
-                  onClick={() => navigate(isTravel ? `/journal/travel/${j.id}` : `/journal/${j.id}`)}
-                  className="glass-card glass-card-hover flex cursor-pointer items-center justify-between gap-3 p-3.5"
-                >
-                  {isTravel && j.cover_src && (
-                    <img
-                      src={j.cover_src}
-                      alt=""
-                      className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover"
-                    />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-ink">{j.title || (isTravel ? '未命名游记' : '未命名手账')}</p>
-                    <p className="mt-0.5 truncate text-xs text-ink-faint">
-                      {isTravel
-                        ? `${j.city || '旅行游记'}${j.start_date ? ` · ${j.start_date}` : ''}`
-                        : `${j.canvas_ratio || '4:5'} · ${j.updated_at?.slice(0, 16).replace('T', ' ')}`}
-                    </p>
-                  </div>
-                  {isTravel && <span className="chip shrink-0">游记</span>}
-                  <button
-                    onClick={(e) => handleDeleteJournal(e, j.id, j.title || '未命名')}
-                    className="btn btn-ghost btn-icon-sm shrink-0 text-ink-faint hover:text-[color:var(--danger)]"
-                    aria-label="删除手账"
+                <li key={j.id}>
+                  <SwipeableCard
+                    pinned={pinned}
+                    onPin={() => handleTogglePinJournal(j)}
+                    onDelete={() => handleDeleteJournal(j)}
+                    secondaryAriaLabel={pinned ? '取消置顶手账' : '置顶手账'}
+                    deleteAriaLabel="删除手账"
+                    className="p-3.5"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-3.5 w-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      aria-hidden
+                    <button
+                      onClick={() => navigate(isTravel ? `/journal/travel/${j.id}` : `/journal/${j.id}`)}
+                      className="flex w-full items-center gap-3 text-left"
                     >
-                      <path d="M6 6l12 12M18 6 6 18" />
-                    </svg>
-                  </button>
+                      {isTravel && j.cover_src && (
+                        <img
+                          src={j.cover_src}
+                          alt=""
+                          className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-ink">
+                          {pinned && <span className="mr-1.5 text-[color:var(--accent)]">置顶</span>}
+                          {j.title || (isTravel ? '未命名游记' : '未命名手账')}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-ink-faint">
+                          {isTravel
+                            ? `${j.city || '旅行游记'}${j.start_date ? ` · ${j.start_date}` : ''}`
+                            : `${j.canvas_ratio || '4:5'} · ${j.updated_at?.slice(0, 16).replace('T', ' ')}`}
+                        </p>
+                      </div>
+                      {isTravel && <span className="chip shrink-0">游记</span>}
+                    </button>
+                  </SwipeableCard>
                 </li>
               )
             })}

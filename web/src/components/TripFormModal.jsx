@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+const statusLabel = (s) => (s === '想去' ? '计划' : s)
+
 export default function TripFormModal({ onSubmit, onCancel }) {
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
@@ -64,7 +66,7 @@ export default function TripFormModal({ onSubmit, onCancel }) {
                     : 'border-line bg-[var(--surface-sunken)] text-ink-dim hover:text-ink'
                 }`}
               >
-                {s}
+                {statusLabel(s)}
               </button>
             ))}
           </div>
