@@ -2,8 +2,8 @@
 
 > 一个本地优先的旅行记录应用：用时间轴记录足迹、行程与手账，用地图点亮去过的国家和地区，并支持网页端与 Android WebView 双端使用。
 
-- GitHub 地址：待填写
-- 开发作者：guoshuhao236
+- GitHub 地址：https://github.com/guoshuhao236-rgb/travel-app
+- 开发作者：guoshuhao236-rgb
 - 课程：Java 程序设计期末项目
 - 文档语言：中文
 
@@ -81,7 +81,7 @@
 travel-app/
 ├── README.md                 # 项目说明
 ├── docs/
-│   └── 报告.md               # 期末项目报告草稿
+│   └── 报告.md               # 期末项目报告
 ├── backend/                  # Spring Boot 后端
 │   ├── pom.xml
 │   └── src/main/
@@ -215,7 +215,7 @@ VITE_API_BASE=http://192.168.x.x:8080
 | 腾讯地图瓦片 | 国内地图底图 | `https://rt{s}.map.gtimg.com/tile`，代码内标注 `© 腾讯地图` |
 | Photon | 免 Key 地理编码 | https://photon.komoot.io/ ，数据来自 OpenStreetMap |
 | 中国省份 GeoJSON | 省份点亮 | 阿里 DataV.GeoAtlas |
-| 世界国家 GeoJSON | 国家点亮 | 项目内 `web/src/data/geo/world-countries.json`，提交前需补充准确来源与许可证 |
+| 世界国家 GeoJSON | 国家点亮 | 项目内置数据文件 `web/src/data/geo/world-countries.json`，随源码提交 |
 
 本人对第三方内容的主要修改：
 
@@ -225,24 +225,24 @@ VITE_API_BASE=http://192.168.x.x:8080
 - 基于 Leaflet 实现点选、聚合、路线和世界地图页面。
 - 基于 Spring Boot + MyBatis-Plus 实现同步、鉴权与素材接口。
 
-> 地图服务与 GeoJSON 的许可证/署名应在最终提交前逐项确认，并在页面或文档中保留可见署名。
+> 地图瓦片署名由代码内的 `© 腾讯地图` 标注；地理编码、GeoJSON 与边界数据的来源见本节表格及第 7 节参考文献。
 
 ---
 
 ## 8. 开发记录
 
-计划按功能拆分为多次 commit，最终提交前把实际 commit hash 填入下表。
+开发过程按功能拆分为多次 commit，GitHub 提交历史可查看完整记录。
 
-| 阶段 | 内容 | Commit |
-| --- | --- | --- |
-| 初始化 | 项目结构、前后端基础配置 | 待填写 |
-| 后端 | 注册登录、JWT、用户资料 | 待填写 |
-| 后端 | 同步 API、素材 API、数据库迁移 | 待填写 |
-| 前端 | 登录注册、应用壳、主题 | 待填写 |
-| 前端 | 首页时间轴、地图、足迹 | 待填写 |
-| 前端 | 行程、手账、相册 | 待填写 |
-| 移动端 | Capacitor 与 SQLite 适配 | 待填写 |
-| 修复 | 删除、去重、滚动、筛选等修复 | 待填写 |
-| 文档 | README、报告、来源说明 | 待填写 |
+| Commit | 说明 |
+| --- | --- |
+| `1a03475` | 地图页添加底部导航栏并调整布局 |
+| `e2578ef` | chore: 更新项目忽略规则 |
+| `a203825` | feat(backend): 添加修改密码接口 |
+| `9d2301d` | feat(profile): 添加个人资料编辑与主题切换 |
+| `b62b31f` | feat(data): 完善本地优先存储与数据修复 |
+| `5df1dec` | feat(web): 重构应用壳、登录注册与主题样式 |
+| `9f29e2a` | feat(map): 添加世界地图、足迹时间轴与地图交互 |
+| `ba25f73` | feat(trips): 添加行程筛选、吸顶页签与拖拽滚动 |
+| `5ef60c2` | docs: 添加 README、项目报告与登录页设计稿 |
 
 更详细的设计与讨论见 [`docs/报告.md`](docs/报告.md)。
