@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440, initial-scale=1" />
+<title>旅行家登录页设计稿 · iOS 风格</title>
+<style>
+  :root {
+    --board: #e9eaee;
+    --board-ink: #1c1c1e;
+    --board-muted: #6e6e73;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--board);
+    color: var(--board-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .board {
+    width: 1440px;
+    min-height: 900px;
+    padding: 40px 48px 32px;
+  }
+
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 64px;
+    margin-bottom: 24px;
+  }
+
+  .board-title {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 32px;
+  }
+
+  .board-sub {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--board-muted);
+  }
+
+  .board-meta {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--board-muted);
+    text-align: right;
+  }
+
+  .versions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .variant { min-width: 0; }
+
+  .variant-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--board-muted);
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .page {
+    height: 672px;
+    display: grid;
+    grid-template-columns: 44% 56%;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  .gold {
+    --bg: #090806;
+    --form-bg: #100e0a;
+    --surface: #17140e;
+    --surface-2: #211c13;
+    --input: #100e0a;
+    --line: rgba(212, 175, 55, 0.18);
+    --line-strong: rgba(212, 175, 55, 0.32);
+    --text: #efe9de;
+    --text-2: #ac9f86;
+    --text-3: #7d745f;
+    --accent: #d4af37;
+    --on-accent: #1a1509;
+  }
+
+  .gold .swatch { background: #d4af37; }
+
+  .blue {
+    --bg: #f2f2f7;
+    --form-bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #e9e9ee;
+    --input: #f2f2f7;
+    --line: rgba(60, 60, 67, 0.14);
+    --line-strong: rgba(0, 122, 255, 0.32);
+    --text: #1c1c1e;
+    --text-2: #6e6e73;
+    --text-3: #8e8e93;
+    --accent: #007aff;
+    --on-accent: #ffffff;
+  }
+
+  .blue .swatch { background: #007aff; }
+
+  .editorial {
+    position: relative;
+    padding: 32px 28px;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .brand svg { width: 24px; height: 24px; color: var(--accent); }
+
+  .map-card {
+    position: absolute;
+    top: 96px;
+    left: 28px;
+    right: 28px;
+    height: 240px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .map-card svg { display: block; width: 100%; height: 100%; }
+
+  .editorial-copy {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 36px;
+  }
+
+  .editorial-copy h2 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .editorial-copy p {
+    margin: 16px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+
+  .form-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: var(--form-bg);
+    color: var(--text);
+  }
+
+  .form-wrap { width: 100%; max-width: 324px; }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .brand-mark svg { width: 20px; height: 20px; color: var(--accent); }
+
+  .form-title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .form-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+
+  .fields {
+    margin-top: 24px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .field { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .field:last-child { border-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-2);
+  }
+
+  .field input {
+    width: 100%;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .field input::placeholder { color: var(--text-3); }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+
+  .switch {
+    position: relative;
+    width: 40px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--accent);
+  }
+
+  .switch span {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--on-accent);
+  }
+
+  .primary {
+    width: 100%;
+    height: 48px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .signup {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-2);
+  }
+
+  .signup a { color: var(--accent); text-decoration: none; }
+
+  .local-note {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
+  }
+
+  .credit {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--board-muted);
+  }
+</style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-head">
+      <div>
+        <div class="board-title">旅行家登录页设计稿</div>
+        <div class="board-sub">iOS 风格 · 同一版式，黑金与蓝色双主题</div>
+      </div>
+      <div class="board-meta">4px 网格 / 44–48px 控件 / 细分隔线<br />仅设计稿，未改动页面代码</div>
+    </header>
+
+    <div class="versions">
+      <section class="variant gold" aria-label="黑金主题登录页">
+        <div class="variant-label"><span class="swatch"></span>黑金 · 暖黑底与香槟金强调</div>
+        <div class="page">
+          <aside class="editorial">
+            <div class="brand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.5 9h17M3.5 15h17" />
+                <path d="M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" />
+              </svg>
+              旅行家
+            </div>
+
+            <div class="map-card">
+              <svg viewBox="0 0 520 240" fill="none" preserveAspectRatio="none">
+                <path d="M28 46h180M28 92h132M364 40h128M340 88h152M44 196h180M320 188h156" stroke="var(--line)" stroke-width="1" />
+                <path d="M96 24v188M244 24v188M414 24v188" stroke="var(--line)" stroke-width="1" />
+                <path d="M40 178C112 160 128 108 198 118C260 127 284 72 352 80C402 86 436 58 480 64" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+                <circle cx="40" cy="178" r="4" fill="var(--accent)" />
+                <circle cx="198" cy="118" r="4" fill="var(--accent)" />
+                <circle cx="352" cy="80" r="4" fill="var(--accent)" />
+                <circle cx="480" cy="64" r="4" fill="var(--accent)" />
+              </svg>
+            </div>
+
+            <div class="editorial-copy">
+              <h2>把去过的地方，<br />连成一条看得见的路线</h2>
+              <p>在时间轴上记录足迹，在点亮地图上看见你走过的国家与省份</p>
+            </div>
+          </aside>
+
+          <div class="form-side">
+            <div class="form-wrap">
+              <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3.5 9h17M3.5 15h17" />
+                  <path d="M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" />
+                </svg>
+              </div>
+              <h1 class="form-title">登录旅行家</h1>
+              <p class="form-subtitle">继续记录你的足迹</p>
+
+              <div class="fields">
+                <div class="field">
+                  <label for="gold-email">邮箱</label>
+                  <input id="gold-email" type="email" placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="gold-password">密码</label>
+                  <input id="gold-password" type="password" placeholder="至少 8 位" />
+                </div>
+              </div>
+
+              <div class="remember"><span class="switch"><span></span></span>7 天免登录</div>
+              <button class="primary" type="button">登录</button>
+              <div class="signup">还没有账号？<a href="#">注册</a></div>
+              <div class="local-note">本地优先 · 数据在你手中</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="variant blue" aria-label="蓝色主题登录页">
+        <div class="variant-label"><span class="swatch"></span>蓝色 · 系统蓝与浅色分组</div>
+        <div class="page">
+          <aside class="editorial">
+            <div class="brand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.5 9h17M3.5 15h17" />
+                <path d="M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" />
+              </svg>
+              旅行家
+            </div>
+
+            <div class="map-card">
+              <svg viewBox="0 0 520 240" fill="none" preserveAspectRatio="none">
+                <path d="M28 46h180M28 92h132M364 40h128M340 88h152M44 196h180M320 188h156" stroke="var(--line)" stroke-width="1" />
+                <path d="M96 24v188M244 24v188M414 24v188" stroke="var(--line)" stroke-width="1" />
+                <path d="M40 178C112 160 128 108 198 118C260 127 284 72 352 80C402 86 436 58 480 64" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+                <circle cx="40" cy="178" r="4" fill="var(--accent)" />
+                <circle cx="198" cy="118" r="4" fill="var(--accent)" />
+                <circle cx="352" cy="80" r="4" fill="var(--accent)" />
+                <circle cx="480" cy="64" r="4" fill="var(--accent)" />
+              </svg>
+            </div>
+
+            <div class="editorial-copy">
+              <h2>把去过的地方，<br />连成一条看得见的路线</h2>
+              <p>在时间轴上记录足迹，在点亮地图上看见你走过的国家与省份</p>
+            </div>
+          </aside>
+
+          <div class="form-side">
+            <div class="form-wrap">
+              <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3.5 9h17M3.5 15h17" />
+                  <path d="M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18" />
+                </svg>
+              </div>
+              <h1 class="form-title">登录旅行家</h1>
+              <p class="form-subtitle">继续记录你的足迹</p>
+
+              <div class="fields">
+                <div class="field">
+                  <label for="blue-email">邮箱</label>
+                  <input id="blue-email" type="email" placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="blue-password">密码</label>
+                  <input id="blue-password" type="password" placeholder="至少 8 位" />
+                </div>
+              </div>
+
+              <div class="remember"><span class="switch"><span></span></span>7 天免登录</div>
+              <button class="primary" type="button">登录</button>
+              <div class="signup">还没有账号？<a href="#">注册</a></div>
+              <div class="local-note">本地优先 · 数据在你手中</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="credit">unslop by @heydamir · CC BY 4.0</div>
+  </main>
+</body>
+</html>
