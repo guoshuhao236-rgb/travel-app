@@ -25,3 +25,7 @@ backend/.idea/
 
 # ============ 测试文件 ============
 test-photo.png
+*.mjs
+web/world-*.png
+web/dots-*.png
+web/china-*.png
