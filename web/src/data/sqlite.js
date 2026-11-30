@@ -12,7 +12,8 @@ import { localAssetPath, resolveLocalAssetUrl } from './assets'
 const DB_NAME = 'travel'
 // v2：新增 assets（素材内容，按 sha256 去重）与 trip_photos（行程相册关联）
 // v3：journals 增加 kind / trip_id / content_json，支持「旅行游记」；旧画布手账 kind 为空按 canvas 处理
-const DB_VERSION = 3
+// v4：trips 增加 pinned，支持行程置顶
+const DB_VERSION = 4
 
 // v3 升级语句：只加列，不动旧数据，旧手账照常打开
 const V3_STATEMENTS = [
@@ -21,6 +22,9 @@ const V3_STATEMENTS = [
   'ALTER TABLE journals ADD COLUMN content_json TEXT',
   'CREATE INDEX IF NOT EXISTS idx_journals_kind ON journals(kind)',
 ]
+
+// v4 升级语句：行程置顶标记，旧行程默认不置顶
+const V4_STATEMENTS = ['ALTER TABLE trips ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0']
 
 // v2 升级语句同时用于新库建表与旧库升级，必须保持幂等
 const V2_STATEMENTS = [
@@ -111,6 +115,7 @@ CREATE TABLE IF NOT EXISTS trips (
   name TEXT,
   city TEXT,
   status TEXT,
+  pinned INTEGER NOT NULL DEFAULT 0,
   created_at TEXT,
   updated_at TEXT NOT NULL,
   updated_at_ms INTEGER NOT NULL,
@@ -154,6 +159,7 @@ async function openDb() {
       await sqlite.addUpgradeStatement(DB_NAME, [
         { toVersion: 2, statements: V2_STATEMENTS },
         { toVersion: 3, statements: V3_STATEMENTS },
+        { toVersion: 4, statements: V4_STATEMENTS },
       ])
       const db = await sqlite.createConnection(DB_NAME, false, 'no-encryption', DB_VERSION, false)
       await db.open()
@@ -367,6 +373,12 @@ export async function listPhotosByVisit(visitId) {
 export async function addTripPhoto({ trip_id, asset_id, mime, base64, byte_size }) {
   const now = nowIso()
   const ms = nowMs()
+  // 同一行程同一张图只保留一条关联
+  const existing = await queryOne(
+    'SELECT id FROM trip_photos WHERE trip_id = ? AND asset_id = ? AND deleted = 0',
+    [String(trip_id), asset_id],
+  )
+  if (existing) return existing.id
   // 文件按 sha256 命名，重复上传同一张图会复用同一路径
   await Filesystem.writeFile({
     path: localAssetPath(asset_id, mime),
@@ -424,6 +436,24 @@ export async function listTripPhotos(tripId) {
     } catch {
       src = ''
     }
+    photos.push({ ...row, src })
+  }
+  return photos
+}
+
+// 汇总所有行程的照片，按上传时间倒序；供首页照片展示卡使用
+export async function listAllTripPhotos() {
+  const rows = await queryAll(
+    `SELECT tp.id, tp.trip_id, tp.asset_id, tp.created_at, a.mime
+     FROM trip_photos tp
+     JOIN assets a ON a.id = tp.asset_id
+     WHERE tp.deleted = 0 AND a.deleted = 0
+     ORDER BY tp.created_at DESC`,
+  )
+  const photos = []
+  for (const row of rows) {
+    // eslint-disable-next-line no-await-in-loop
+    const src = await resolveLocalAssetUrl(row.asset_id, row.mime).catch(() => '')
     photos.push({ ...row, src })
   }
   return photos
@@ -534,7 +564,7 @@ export async function listJournals() {
 
 // ----------------------------------------------------------------- trips
 
-const TRIP_COLUMNS = 'id, name, city, status, created_at, updated_at'
+const TRIP_COLUMNS = 'id, name, city, status, pinned, created_at, updated_at'
 
 function tripFromRow(row) {
   return {
@@ -542,6 +572,7 @@ function tripFromRow(row) {
     name: row.name,
     city: row.city,
     status: row.status,
+    pinned: !!row.pinned,
     created_at: row.created_at,
     updated_at: row.updated_at,
   }
@@ -552,8 +583,8 @@ export async function addTrip(trip) {
   const id = uuid()
   await run(
     `INSERT INTO trips (${TRIP_COLUMNS}, updated_at_ms, dirty, deleted)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0)`,
-    [id, trip.name || '', trip.city || '', trip.status || null, now, now, nowMs()],
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 0)`,
+    [id, trip.name || '', trip.city || '', trip.status || null, trip.pinned ? 1 : 0, now, now, nowMs()],
   )
   return id
 }
@@ -570,11 +601,12 @@ export async function updateTrip(trip) {
   const now = nowIso()
   await run(
     `INSERT INTO trips (${TRIP_COLUMNS}, updated_at_ms, dirty, deleted)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 0)
      ON CONFLICT(id) DO UPDATE SET
        name = excluded.name,
        city = excluded.city,
        status = excluded.status,
+       pinned = excluded.pinned,
        updated_at = excluded.updated_at,
        updated_at_ms = excluded.updated_at_ms,
        dirty = 1,
@@ -584,6 +616,7 @@ export async function updateTrip(trip) {
       trip.name || '',
       trip.city || '',
       trip.status || null,
+      trip.pinned ? 1 : 0,
       trip.created_at || now,
       now,
       nowMs(),
@@ -595,7 +628,11 @@ export async function listTrips() {
   const rows = await queryAll(`SELECT ${TRIP_COLUMNS} FROM trips WHERE deleted = 0`)
   return rows
     .map(tripFromRow)
-    .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
+    .sort(
+      (a, b) =>
+        Number(!!b.pinned) - Number(!!a.pinned) ||
+        (b.created_at || '').localeCompare(a.created_at || ''),
+    )
 }
 
 export async function deleteTrip(id) {

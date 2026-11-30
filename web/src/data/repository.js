@@ -52,15 +52,15 @@ export async function addVisit(visit) {
 }
 
 export async function updateVisit(id, patch) {
-  return (await impl()).updateVisit(id, patch)
+  return (await impl()).updateVisit(normalizeId(id), patch)
 }
 
 export async function deleteVisit(id) {
-  return (await impl()).deleteVisit(id)
+  return (await impl()).deleteVisit(normalizeId(id))
 }
 
 export async function getVisit(id) {
-  return (await impl()).getVisit(id)
+  return (await impl()).getVisit(normalizeId(id))
 }
 
 export async function listVisits() {
@@ -99,6 +99,11 @@ export async function addTripPhoto(tripId, { dataUrl, mime }) {
 
 export async function listTripPhotos(tripId) {
   return (await impl()).listTripPhotos(normalizeId(tripId))
+}
+
+/** 汇总所有行程的照片，按上传时间倒序 */
+export async function listAllTripPhotos() {
+  return (await impl()).listAllTripPhotos()
 }
 
 export async function deleteTripPhoto(id) {

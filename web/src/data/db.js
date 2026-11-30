@@ -114,20 +114,28 @@ export function listPhotosByVisit(visitId) {
 
 // ------------------------------------------------------------ trip album
 
-/** 行程相册：assets 只存一份图片内容（dataURL），trip_photos 存关联 */
+/** 行程相册：assets 只存一份图片内容（dataURL），trip_photos 存关联；同一行程同一图片不重复关联 */
 export function addTripPhoto({ trip_id, asset_id, mime, dataUrl }) {
   const now = new Date().toISOString()
   return openDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const t = db.transaction(['assets', 'trip_photos'], 'readwrite')
-        t.objectStore('assets').put({ id: asset_id, mime, dataUrl, created_at: now })
-        const req = t.objectStore('trip_photos').add({
-          trip_id: Number(trip_id),
-          asset_id,
-          created_at: now,
-        })
-        t.oncomplete = () => resolve(req.result)
+        const linksReq = t.objectStore('trip_photos').index('trip_id').getAll(Number(trip_id))
+        linksReq.onsuccess = () => {
+          const existing = linksReq.result.find((link) => link.asset_id === asset_id)
+          if (existing) {
+            t.oncomplete = () => resolve(existing.id)
+            return
+          }
+          t.objectStore('assets').put({ id: asset_id, mime, dataUrl, created_at: now })
+          const req = t.objectStore('trip_photos').add({
+            trip_id: Number(trip_id),
+            asset_id,
+            created_at: now,
+          })
+          t.oncomplete = () => resolve(req.result)
+        }
         t.onerror = () => reject(t.error)
         t.onabort = () => reject(t.error)
       }),
@@ -138,6 +146,19 @@ export function listTripPhotos(tripId) {
   return tx('trip_photos', 'readonly', (s) =>
     s.index('trip_id').getAll(Number(tripId)),
   ).then(async (links) => {
+    const photos = []
+    for (const link of links) {
+      // eslint-disable-next-line no-await-in-loop
+      const asset = await tx('assets', 'readonly', (s) => s.get(link.asset_id))
+      if (asset) photos.push({ ...link, mime: asset.mime, src: asset.dataUrl })
+    }
+    return photos.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
+  })
+}
+
+// 汇总所有行程的照片，按上传时间倒序；供首页照片展示卡使用
+export function listAllTripPhotos() {
+  return tx('trip_photos', 'readonly', (s) => s.getAll()).then(async (links) => {
     const photos = []
     for (const link of links) {
       // eslint-disable-next-line no-await-in-loop
@@ -196,7 +217,11 @@ export function updateTrip(trip) {
 
 export function listTrips() {
   return tx('trips', 'readonly', (s) => s.getAll()).then((all) =>
-    all.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')),
+    all.sort(
+      (a, b) =>
+        Number(!!b.pinned) - Number(!!a.pinned) ||
+        (b.created_at || '').localeCompare(a.created_at || ''),
+    ),
   )
 }
 
