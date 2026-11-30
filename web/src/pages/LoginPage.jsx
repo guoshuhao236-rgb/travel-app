@@ -36,7 +36,15 @@ export default function LoginPage() {
       setToken(data.token, remember)
       navigate('/map', { replace: true })
     } catch (err) {
-      setError(err.message)
+      if (err.status === 401) {
+        setError('邮箱或密码错误，请检查后重试')
+      } else if (err.status === 0) {
+        setError('网络连接失败，请检查网络后重试')
+      } else if (err.status >= 500) {
+        setError('服务暂时不可用，请稍后再试')
+      } else {
+        setError(err.message || '登录失败，请重试')
+      }
     } finally {
       setSubmitting(false)
     }
