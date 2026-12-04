@@ -6,9 +6,9 @@ const TABS = [
     label: '地图',
     icon: (
       <>
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-        <path d="M3.5 9.5h17 M9 9.5v10" />
-        <circle cx="15" cy="14.5" r="1.5" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9Z" />
       </>
     ),
   },
@@ -17,8 +17,11 @@ const TABS = [
     label: '记录',
     icon: (
       <>
-        <path d="M4 6.5h16 M4 12h16 M4 17.5h9" />
-        <circle cx="17.5" cy="17.5" r="2" />
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <rect x="7.5" y="7" width="2" height="10" rx="1" fill="currentColor" stroke="none" />
+        <rect x="11" y="7.5" width="6" height="1.6" rx="0.8" fill="currentColor" stroke="none" />
+        <rect x="11" y="11.2" width="6" height="1.6" rx="0.8" fill="currentColor" stroke="none" />
+        <rect x="11" y="14.9" width="4" height="1.6" rx="0.8" fill="currentColor" stroke="none" />
       </>
     ),
   },
