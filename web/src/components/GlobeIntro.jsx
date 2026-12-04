@@ -84,14 +84,14 @@ const DARK_PALETTE = {
 
 const LIGHT_PALETTE = {
   dots: [
-    'rgba(12,74,110,0.12)', 'rgba(12,74,110,0.22)', 'rgba(12,74,110,0.34)',
-    'rgba(12,74,110,0.46)', 'rgba(12,74,110,0.58)', 'rgba(12,74,110,0.7)',
+    'rgba(122,78,43,0.42)', 'rgba(118,74,40,0.52)', 'rgba(114,70,38,0.62)',
+    'rgba(110,66,36,0.72)', 'rgba(106,62,34,0.82)', 'rgba(102,58,32,0.92)',
   ],
-  ocean: ['#dbeafe', '#a8d8f6', '#7cc7f0'],
-  rim: 'rgba(2,132,199,0.45)',
-  atmosphere: 'rgba(14,165,233,0.16)',
-  highlight: 'rgba(255,255,255,0.5)',
-  shade: 'rgba(3,40,70,0.22)',
+  ocean: ['#f2f7f7', '#d7e6ea', '#aac6d0'],
+  rim: 'rgba(150,105,28,0.40)',
+  atmosphere: 'rgba(0,0,0,0)',
+  highlight: 'rgba(255,255,255,0.30)',
+  shade: 'rgba(27,42,51,0.22)',
   stars: false,
   sphere: 'light',
 }
@@ -99,6 +99,7 @@ const LIGHT_PALETTE = {
 export default function GlobeIntro({ onEnter }) {
   const canvasRef = useRef(null)
   const stopRef = useRef(() => {})
+  const enterRef = useRef(() => {})
   const [leaving, setLeaving] = useState(false)
   const [dark] = useState(() => document.documentElement.classList.contains('dark'))
 
@@ -116,10 +117,48 @@ export default function GlobeIntro({ onEnter }) {
     const points = getLandPoints()
     const cx = size / 2
     const cy = size / 2
-    const R = size * 0.29
+    const R = size * 0.35
     const cosT = Math.cos(TILT)
     const sinT = Math.sin(TILT)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let lastInteract = performance.now()
+
+    function projectPoint(lat, lon, rot) {
+      const cl = Math.cos(lat)
+      const x0 = cl * Math.sin(lon + rot)
+      const y0 = Math.sin(lat)
+      const z0 = cl * Math.cos(lon + rot)
+      const y1 = y0 * cosT - z0 * sinT
+      const z1 = y0 * sinT + z0 * cosT
+      return [cx + x0 * R, cy - y1 * R, z1]
+    }
+
+    function strokeProjected(samples, rot, color, width) {
+      ctx.strokeStyle = color
+      ctx.lineWidth = width
+      ctx.beginPath()
+      let open = false
+      for (const [lat, lon] of samples) {
+        const [x, y, z] = projectPoint(lat, lon, rot)
+        if (z <= 0.02) { open = false; continue }
+        if (!open) { ctx.moveTo(x, y); open = true } else { ctx.lineTo(x, y) }
+      }
+      ctx.stroke()
+    }
+
+    function drawGrid(rot) {
+      const color = 'rgba(150,105,28,0.18)'
+      for (let lat = -60; lat <= 60; lat += 30) {
+        const samples = []
+        for (let lon = -180; lon <= 180; lon += 3) samples.push([lat * RAD, lon * RAD])
+        strokeProjected(samples, rot, color, 0.7)
+      }
+      for (let lon = -180; lon < 180; lon += 30) {
+        const samples = []
+        for (let lat = -84; lat <= 84; lat += 3) samples.push([lat * RAD, lon * RAD])
+        strokeProjected(samples, rot, color, 0.7)
+      }
+    }
 
     // 固定星点，避免每帧重新随机
     const stars = []
@@ -144,18 +183,29 @@ export default function GlobeIntro({ onEnter }) {
         }
       }
 
-      // 大气辉光
-      let g = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R * 1.4)
-      g.addColorStop(0, palette.atmosphere)
-      g.addColorStop(0.55, palette.atmosphere.replace(/[\d.]+\)$/, '0.07)'))
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.arc(cx, cy, R * 1.4, 0, Math.PI * 2)
-      ctx.fill()
+      if (dark) {
+        // 深色模式保留原有大气辉光
+        let g = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R * 1.4)
+        g.addColorStop(0, palette.atmosphere)
+        g.addColorStop(0.55, palette.atmosphere.replace(/[\d.]+\)$/, '0.07)'))
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.arc(cx, cy, R * 1.4, 0, Math.PI * 2)
+        ctx.fill()
+      } else {
+        // 浅色模式用中性接触阴影代替彩色辉光
+        ctx.save()
+        ctx.filter = 'blur(10px)'
+        ctx.fillStyle = 'rgba(27,42,51,0.10)'
+        ctx.beginPath()
+        ctx.ellipse(cx + R * 0.04, cy + R * 1.02, R * 0.8, R * 0.08, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
 
       // 球体海洋底色
-      g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.08, cx, cy, R)
+      let g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.08, cx, cy, R)
       g.addColorStop(0, palette.ocean[0])
       g.addColorStop(0.55, palette.ocean[1])
       g.addColorStop(1, palette.ocean[2])
@@ -169,8 +219,9 @@ export default function GlobeIntro({ onEnter }) {
       ctx.beginPath()
       ctx.arc(cx, cy, R, 0, Math.PI * 2)
       ctx.clip()
+      if (!dark) drawGrid(rot)
       const buckets = [[], [], [], [], [], []]
-      const dotSize = Math.max(1.2, size * 0.0042)
+      const dotSize = Math.max(1.1, size * 0.0032)
       for (const p of points) {
         const cl = Math.cos(p.lat)
         const x0 = cl * Math.sin(p.lon + rot)
@@ -222,12 +273,15 @@ export default function GlobeIntro({ onEnter }) {
     let last = performance.now()
     let rot = -0.6
     let stopped = false
+    let dragging = false
+    let lastX = 0
+    let moved = false
 
     function frame(now) {
       if (stopped) return
       const dt = Math.min(now - last, 50)
       last = now
-      if (!reduced) rot += dt * 0.00008
+      if (!reduced && !dragging && now - lastInteract > 1000) rot += dt * 0.00010
       draw(rot)
       raf = requestAnimationFrame(frame)
     }
@@ -237,6 +291,43 @@ export default function GlobeIntro({ onEnter }) {
     } else {
       raf = requestAnimationFrame(frame)
     }
+
+    function onPointerDown(e) {
+      if (e.button !== undefined && e.button !== 0) return
+      dragging = true
+      moved = false
+      lastX = e.clientX
+      lastInteract = performance.now()
+      canvas.classList.add('dragging')
+      canvas.setPointerCapture?.(e.pointerId)
+      e.stopPropagation()
+    }
+    function onPointerMove(e) {
+      if (!dragging) return
+      const dx = e.clientX - lastX
+      if (Math.abs(dx) > 2) moved = true
+      rot += dx * 0.006
+      lastX = e.clientX
+      lastInteract = performance.now()
+      draw(rot)
+      e.stopPropagation()
+    }
+    function onPointerUp(e) {
+      if (!dragging) return
+      dragging = false
+      canvas.classList.remove('dragging')
+      try { canvas.releasePointerCapture?.(e.pointerId) } catch { /* ignore */ }
+      lastInteract = performance.now()
+      if (!moved) enterRef.current()
+      e.stopPropagation()
+    }
+    function onClick(e) { e.stopPropagation() }
+
+    canvas.addEventListener('pointerdown', onPointerDown)
+    canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerup', onPointerUp)
+    canvas.addEventListener('pointercancel', onPointerUp)
+    canvas.addEventListener('click', onClick)
 
     function onVisibility() {
       if (document.hidden) {
@@ -259,6 +350,11 @@ export default function GlobeIntro({ onEnter }) {
       stopped = true
       cancelAnimationFrame(raf)
       document.removeEventListener('visibilitychange', onVisibility)
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerUp)
+      canvas.removeEventListener('click', onClick)
       stopRef.current = () => {}
     }
   }, [dark])
@@ -269,6 +365,7 @@ export default function GlobeIntro({ onEnter }) {
     setLeaving(true)
     window.setTimeout(() => onEnter(), 480)
   }
+  enterRef.current = enter
 
   const shell = dark
     ? 'bg-[radial-gradient(ellipse_at_50%_30%,#2a2110_0%,#120e07_55%,#070503_100%)]'
@@ -301,7 +398,7 @@ export default function GlobeIntro({ onEnter }) {
       >
         <p className="eyebrow relative">Traveler</p>
         <h1 className="text-gradient relative mb-1 mt-2 text-xl font-semibold tracking-[0.26em]">旅行家</h1>
-        <canvas ref={canvasRef} className="relative h-auto w-[92vw] max-w-[480px]" style={{ aspectRatio: '1 / 1' }} />
+        <canvas ref={canvasRef} className="relative h-auto w-[92vw] max-w-[480px] cursor-grab active:cursor-grabbing" style={{ aspectRatio: '1 / 1' }} />
         <p className="relative mt-3 text-sm font-semibold text-ink">轻点进入地图</p>
         <p className="relative mt-1 text-xs text-ink-faint">你的足迹正在地球上</p>
 

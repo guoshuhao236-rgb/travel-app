@@ -941,7 +941,7 @@ button[aria-label="切换深浅主题"][class*="bg-[var(--accent)]"] {
 }
 
 [class*="z-[2000]"] canvas {
-  filter: grayscale(0.35) saturate(0.4) brightness(0.92);
+  filter: none;
 }
 
 /* 深色模式保留金色点阵，不再降饱和洗白 */
