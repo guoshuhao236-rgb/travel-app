@@ -151,6 +151,7 @@
   body {
     margin: 0;
     min-height: 100dvh;
+    overflow-y: auto;
     background: var(--bg-base);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
@@ -158,6 +159,10 @@
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100dvh;
   }
 
   /* 固定光晕层：iOS 用纯色分组背景，不再渲染装饰层 */
@@ -635,6 +640,55 @@
     background-position: calc(100% - 0.95rem) 52%, calc(100% - 0.65rem) 52%;
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
+  }
+
+  .date-field {
+    position: relative;
+    display: block;
+  }
+
+  .date-input {
+    padding-right: 2.5rem;
+    color-scheme: light;
+  }
+
+  .dark .date-input {
+    color-scheme: dark;
+  }
+
+  .date-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .date-input[data-empty='true'],
+  .date-input[data-empty='true']::-webkit-datetime-edit {
+    color: transparent;
+  }
+
+  .date-placeholder {
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+
+  .date-icon {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    pointer-events: none;
   }
 
   /* ---------- 标签：6px 小标签，不再是发光胶囊 ---------- */

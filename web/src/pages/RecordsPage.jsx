@@ -124,7 +124,7 @@ export default function RecordsPage() {
   )
 
   return (
-    <div ref={scrollRef} className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div ref={scrollRef} className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">Records · 记录</p>

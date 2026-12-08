@@ -110,7 +110,7 @@ export default function ProfileEditPage() {
   }
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4">
         <Link to="/profile" className="btn btn-ghost btn-sm">← 返回</Link>
         <h1 className="mt-3 text-lg font-medium text-ink">个人资料</h1>

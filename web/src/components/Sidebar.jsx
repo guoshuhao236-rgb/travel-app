@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 
 const TABS = [
-  { to: '/', label: '足迹时间轴', icon: 'M3 12h18 M3 6h18 M3 18h12' },
+  { to: '/', label: '足迹', icon: 'M3 12h18 M3 6h18 M3 18h12' },
   { to: '/records', label: '记录', icon: 'm12 3 9 5-9 5-9-5 9-5Z M3 13l9 5 9-5' },
   { to: '/trips', label: '行程', icon: 'M21 3 10.5 13.5 M21 3l-6.5 18-4-8-8-4L21 3Z' },
   { to: '/profile', label: '我的', icon: 'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z M5 20a7 7 0 0 1 14 0' },

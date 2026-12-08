@@ -516,7 +516,7 @@ export default function TravelogueEditorPage() {
   }
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4 flex items-center justify-between gap-3">
         <button onClick={() => navigate('/records?tab=journal')} className="btn btn-ghost btn-sm shrink-0">
           ← 手账列表

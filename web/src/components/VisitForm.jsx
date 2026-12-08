@@ -2,6 +2,38 @@ import { useEffect, useState } from 'react'
 import { V1_FORM_STATUSES, VISIT_TYPES, listTrips, normalizeId } from '../data/repository'
 import ErrorMessage from './ErrorMessage'
 
+function DateField({ label, value, onChange }) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      <span className="date-field">
+        <input
+          type="date"
+          lang="zh-CN"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="input date-input"
+          data-empty={value ? 'false' : 'true'}
+        />
+        {!value && <span className="date-placeholder">年 / 月 / 日</span>}
+        <svg
+          viewBox="0 0 24 24"
+          className="date-icon"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <rect x="3.5" y="5" width="17" height="15" rx="2" />
+          <path d="M8 3v4M16 3v4M3.5 10h17" />
+        </svg>
+      </span>
+    </label>
+  )
+}
+
 // 表单不含地图交互；坐标由父组件传入（地图点选 coords 或手动输入）
 export default function VisitForm({ initial, coords, hideCoords, submitting, onSubmit, onCancel, children }) {
   const [form, setForm] = useState(() => ({
@@ -124,24 +156,16 @@ export default function VisitForm({ initial, coords, hideCoords, submitting, onS
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="label">开始日期</span>
-          <input
-            type="date"
-            value={form.start_date}
-            onChange={(e) => set('start_date', e.target.value)}
-            className="input"
-          />
-        </label>
-        <label className="block">
-          <span className="label">结束日期（可同一天）</span>
-          <input
-            type="date"
-            value={form.end_date}
-            onChange={(e) => set('end_date', e.target.value)}
-            className="input"
-          />
-        </label>
+        <DateField
+          label="开始日期"
+          value={form.start_date}
+          onChange={(value) => set('start_date', value)}
+        />
+        <DateField
+          label="结束日期"
+          value={form.end_date}
+          onChange={(value) => set('end_date', value)}
+        />
       </div>
       <div>
         <span className="label">状态</span>
@@ -182,7 +206,7 @@ export default function VisitForm({ initial, coords, hideCoords, submitting, onS
         </div>
       </div>
       <label className="block">
-        <span className="label">标签（逗号分隔）</span>
+        <span className="label">标签</span>
         <input
           value={form.tags}
           onChange={(e) => set('tags', e.target.value)}

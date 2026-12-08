@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { request } from '../api/client'
 import { clearToken } from '../auth/token'
 import { listFootprints } from '../data/footprints'
-import QuickVisitModal from '../components/QuickVisitModal'
-import BottomNav from '../components/BottomNav'
 import DesktopOverview from '../components/DesktopOverview'
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [visits, setVisits] = useState(null)
   const [error, setError] = useState('')
-  const [showQuick, setShowQuick] = useState(false)
 
   useEffect(() => {
     request('/auth/me').catch((err) => {
@@ -30,22 +28,27 @@ export default function HomePage() {
     navigate('/login', { replace: true })
   }
 
+  function handleBack() {
+    if (location.key === 'default') navigate('/map')
+    else navigate(-1)
+  }
+
   return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-lg px-4 pb-20 pt-6 has-fab md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden md:pb-0 md:max-w-3xl md:px-6 md:pt-5 lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh w-full max-w-lg px-4 pb-10 pt-6 has-fab md:flex md:min-w-0 md:flex-col md:pb-0 md:max-w-none md:px-6 md:pt-5 lg:px-8">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-60 overflow-hidden">
         <div className="tech-grid absolute inset-0 opacity-70" />
       </div>
 
       <header className="relative mb-5 flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow">Traveler · Timeline</p>
-          <h1 className="page-title text-gradient mt-1.5">足迹时间轴</h1>
+          <p className="eyebrow">Traveler · Footprints</p>
+          <h1 className="page-title text-gradient mt-1.5">足迹</h1>
         </div>
         <button
-          onClick={() => navigate('/profile')}
+          onClick={handleBack}
           className="btn btn-secondary btn-icon mt-1"
-          aria-label="我的"
-          title="我的"
+          aria-label="返回"
+          title="返回"
         >
           <svg
             viewBox="0 0 24 24"
@@ -57,8 +60,7 @@ export default function HomePage() {
             strokeLinejoin="round"
             aria-hidden
           >
-            <path d="M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-            <path d="M5 20a7 7 0 0 1 14 0" />
+            <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
       </header>
@@ -149,10 +151,10 @@ export default function HomePage() {
       </ol>
 
       <button
-        onClick={() => setShowQuick(true)}
+        onClick={() => navigate('/visits/new')}
         className="fab"
-        aria-label="快捷记录"
-        title="快捷记录"
+        aria-label="补录足迹"
+        title="补录足迹"
       >
         <svg
           viewBox="0 0 24 24"
@@ -187,17 +189,6 @@ export default function HomePage() {
           <path d="M15 12H3" />
         </svg>
       </button>
-
-      {showQuick && (
-        <QuickVisitModal
-          onClose={(saved) => {
-            setShowQuick(false)
-            if (saved) reload()
-          }}
-        />
-      )}
-
-      <BottomNav />
     </div>
   )
 }

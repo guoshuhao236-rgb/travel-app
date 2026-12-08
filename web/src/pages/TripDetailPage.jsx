@@ -161,7 +161,7 @@ export default function TripDetailPage() {
 
   if (trip === undefined) {
     return (
-      <div className="mx-auto min-h-dvh max-w-lg space-y-3 px-4 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+      <div className="mx-auto min-h-dvh max-w-lg space-y-3 px-4 pt-6 md:max-w-none lg:px-8">
         <div className="skeleton h-8 w-40" />
         <div className="skeleton h-16 w-full" />
         <div className="skeleton h-64 w-full" />
@@ -171,7 +171,7 @@ export default function TripDetailPage() {
   }
   if (trip === null) {
     return (
-      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-6 md:max-w-none lg:px-8">
         <div className="empty-state">
           <p className="text-sm font-medium text-ink">行程不存在</p>
           <Link to="/trips" className="btn btn-secondary btn-sm mt-3">返回列表</Link>
@@ -187,7 +187,7 @@ export default function TripDetailPage() {
   }, {})
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-8 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow">Trip · 行程</p>

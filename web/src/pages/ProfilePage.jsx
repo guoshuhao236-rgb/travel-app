@@ -168,7 +168,7 @@ export default function ProfilePage() {
   const initial = (email || '?')[0].toUpperCase()
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4">
         <p className="eyebrow">Me · 我的</p>
         <h1 className="page-title text-gradient mt-1.5">我的</h1>

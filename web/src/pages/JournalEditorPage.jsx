@@ -204,7 +204,7 @@ export default function JournalEditorPage() {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-6 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col gap-3 px-4 pb-6 pt-6 md:max-w-none lg:px-8">
       <div className="flex items-center justify-between gap-3">
         <button onClick={() => navigate('/journal')} className="btn btn-ghost btn-sm shrink-0">
           ← 手账列表

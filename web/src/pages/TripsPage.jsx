@@ -163,7 +163,7 @@ export default function TripsPage() {
   const hasFilter = from || to || city.trim()
 
   return (
-    <div ref={scrollRef} className="relative mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div ref={scrollRef} className="relative mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4 flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Trips · 行程</p>

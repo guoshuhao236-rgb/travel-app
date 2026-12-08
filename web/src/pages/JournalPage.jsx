@@ -55,7 +55,7 @@ export default function JournalPage() {
   )
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-8">
+    <div className="relative mx-auto min-h-dvh max-w-lg px-4 pb-24 pt-6 md:max-w-none lg:px-8">
       <header className="mb-4 flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Journal · 手账</p>

@@ -329,7 +329,7 @@ function OverviewMap() {
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
-          <button onClick={() => navigate('/visits/new')} className="btn btn-primary btn-sm">
+          <button onClick={() => navigate('/')} className="btn btn-primary btn-sm">
             + 补录
           </button>
           <button onClick={() => navigate('/records')} className={btn}>足迹列表</button>

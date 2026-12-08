@@ -47,7 +47,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 md:grid md:grid-cols-2 md:gap-0 md:px-0 md:py-0">
+    <div className="relative flex min-h-dvh items-center justify-center px-4 py-10 md:grid md:grid-cols-2 md:gap-0 md:px-0 md:py-0">
       <AuthAside />
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden md:hidden">
         <div className="aurora aurora-a" />
